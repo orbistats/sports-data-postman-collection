@@ -1,0 +1,261 @@
+{
+  "info": {
+    "name": "Orbistats Sports Data API",
+    "description": "Requests for the Orbistats customer feed. Set ORBISTATS_BASE_URL and ORBISTATS_API_KEY in your environment. [Documentation](https://docs.orbistats.com/)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "apikey",
+    "apikey": [
+      {
+        "key": "key",
+        "value": "X-Customer-Key",
+        "type": "string"
+      },
+      {
+        "key": "value",
+        "value": "{{ORBISTATS_API_KEY}}",
+        "type": "string"
+      },
+      {
+        "key": "in",
+        "value": "header",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "cursor",
+      "value": "0"
+    }
+  ],
+  "item": [
+    {
+      "name": "Ping",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Check that the host is reachable.",
+        "url": {
+          "raw": "{{ORBISTATS_BASE_URL}}/api/customer/ping",
+          "host": [
+            "{{ORBISTATS_BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "customer",
+            "ping"
+          ],
+          "query": []
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Feed: first page",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "First page of the feed. [API reference](https://docs.orbistats.com/api-reference/live-scores.html)",
+        "url": {
+          "raw": "{{ORBISTATS_BASE_URL}}/api/customer/provider-data?limit=50&since=0",
+          "host": [
+            "{{ORBISTATS_BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "customer",
+            "provider-data"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "50"
+            },
+            {
+              "key": "since",
+              "value": "0"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('messages is an array', () => pm.expect(body.messages).to.be.an('array'));",
+              "if (body.cursor !== undefined) pm.collectionVariables.set('cursor', body.cursor);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Feed: next page (cursor)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Uses the cursor saved by the previous request.",
+        "url": {
+          "raw": "{{ORBISTATS_BASE_URL}}/api/customer/provider-data?limit=50&since={{cursor}}",
+          "host": [
+            "{{ORBISTATS_BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "customer",
+            "provider-data"
+          ],
+          "query": [
+            {
+              "key": "limit",
+              "value": "50"
+            },
+            {
+              "key": "since",
+              "value": "{{cursor}}"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+              "const body = pm.response.json();",
+              "pm.test('messages is an array', () => pm.expect(body.messages).to.be.an('array'));",
+              "if (body.cursor !== undefined) pm.collectionVariables.set('cursor', body.cursor);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Feed: live scores",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Livescore messages. [Live scores](https://docs.orbistats.com/api-reference/live-scores.html)",
+        "url": {
+          "raw": "{{ORBISTATS_BASE_URL}}/api/customer/provider-data?dataTypes=Livescore&limit=50&since=0",
+          "host": [
+            "{{ORBISTATS_BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "customer",
+            "provider-data"
+          ],
+          "query": [
+            {
+              "key": "dataTypes",
+              "value": "Livescore"
+            },
+            {
+              "key": "limit",
+              "value": "50"
+            },
+            {
+              "key": "since",
+              "value": "0"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Feed: pre-match and in-play",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Market messages. [Odds API](https://orbistats.com/api/odds-api.html)",
+        "url": {
+          "raw": "{{ORBISTATS_BASE_URL}}/api/customer/provider-data?dataTypes=PreMatch,InPlay&limit=50&since=0",
+          "host": [
+            "{{ORBISTATS_BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "customer",
+            "provider-data"
+          ],
+          "query": [
+            {
+              "key": "dataTypes",
+              "value": "PreMatch,InPlay"
+            },
+            {
+              "key": "limit",
+              "value": "50"
+            },
+            {
+              "key": "since",
+              "value": "0"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status is 200', () => pm.response.to.have.status(200));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "Stream (SSE)",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "description": "Long-lived Server-Sent Events stream. Stop it manually.",
+        "url": {
+          "raw": "{{ORBISTATS_BASE_URL}}/api/customer/provider-data/stream",
+          "host": [
+            "{{ORBISTATS_BASE_URL}}"
+          ],
+          "path": [
+            "api",
+            "customer",
+            "provider-data",
+            "stream"
+          ],
+          "query": []
+        }
+      }
+    }
+  ]
+}
